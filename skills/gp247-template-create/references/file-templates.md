@@ -327,6 +327,23 @@ Overridable shop pages — list them on the site with
 | `screen/shop_compare.blade.php` | Product compare |
 | `screen/shop_search.blade.php` | Search |
 
+**Result of an order (`screen/shop_order_success`).** From gp247/shop 3.19 the page also shows orders that are
+not paid: `$orderResult->state` is `paid`, `offline` (cash, bank transfer), `confirming` (waiting for the gateway),
+`unpaid` or `canceled`. Thank the shopper only for the first three, and when `$orderResult->canPay` is true print the pay button:
+
+```blade
+@if ($orderResult?->canPay ?? false)
+    <form method="POST" action="{{ gp247_route_front('order.pay') }}">@csrf
+        <button type="submit">{{ gp247_language_quickly('checkout.pay_now', 'Pay now') }}</button>
+    </form>
+@endif
+```
+
+**Orders of the customer (`account/shop_order_list`, `account/shop_order_detail`).** `$orders` is one page of 20 from
+gp247/shop 3.19: print `{{ $orders->links() }}` under the table, or older orders cannot be reached. Print the amounts of an
+order from `$order->amountLines()` (`code`, `title`, `text`), never from `ShopOrderTotal::getTotal()` — that is the
+discount of the running checkout. Amounts are in `$order->currency`: use `gp247_currency_render_symbol($value, $order->currency)`.
+
 The shop package has more overridable folders — `account/`, `auth/`, `blocks/`, `common/`, `email/`,
 `livewire/` — mirror the same sub-path in the template. `partials/` is **not** overridable: the checkout
 includes those by the shop's own namespace (`gp247-shop-front::partials.*`), so a copy in the template is

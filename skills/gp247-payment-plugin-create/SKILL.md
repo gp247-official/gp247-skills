@@ -117,7 +117,10 @@ Steps 0–5 and 10 always run; the others depend on the Input and the probe.
    - **Offline method** — no `processOrder()`: the shop completes the order directly.
    - **Gateway** — `Controllers\FrontController::processOrder()` reads `session('orderID')`, creates the
      provider session **idempotently per order**, stores the provider's reference, and redirects. Return
-     and cancel routes finish with the shop's `completeOrder()` / `cancelOrder()`.
+     and cancel routes finish with the shop's `completeOrder()` / `cancelOrder()`. From gp247/shop 3.19 the
+     shopper can press **Pay now** on an unpaid order, which calls `processOrder()` again for the **same**
+     order: reuse the open provider session, never open a second one that could also be paid. When the
+     provider cannot be reached, answer with `cancelOrder()` as usual — the shop keeps the order in that case.
 
 6. **Record the money — the core rule** (`references/payment-contract.md` §3). Only from data the
    provider **confirmed** (a verified webhook, or the provider API read back on return — never the
@@ -234,7 +237,7 @@ with `PaymentRequestService::recordMovement()`, mirror provider-side refunds via
 
 | Field | Value |
 | --- | --- |
-| Lần cuối cập nhật / Last updated | `2026-11-25` |
+| Lần cuối cập nhật / Last updated | `2026-12-28` |
 | Skill repo | https://github.com/gp247-official/gp247-skills |
 | GP247 shop repo | https://github.com/gp247-official/shop |
 | source | https://github.com/gp247-official/shop/tree/master/src/Payment |
