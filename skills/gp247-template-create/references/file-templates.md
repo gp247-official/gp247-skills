@@ -327,6 +327,20 @@ Overridable shop pages — list them on the site with
 | `screen/shop_compare.blade.php` | Product compare |
 | `screen/shop_search.blade.php` | Search |
 
+**Buttons that change the shopper's cart, lists or sign-in send a form.** From `gp247/shop` 3.21, `cart.remove`,
+`cart.clear` and `customer.logout` take a POST with the CSRF token. A plain link still works when it is followed on the site
+itself, but a form is the safe choice:
+
+```blade
+<form method="POST" action="{{ gp247_route_front('cart.remove', ['id' => $item->rowId, 'instance' => 'wishlist']) }}">
+    @csrf
+    <button type="submit">{{ gp247_language_render('action.remove') }}</button>
+</form>
+```
+
+A template that also runs on an older shop falls back to GET, since those versions have no POST route for the two cart
+addresses: `method="{{ class_exists(\GP247\Shop\Support\SameSiteRequest::class) ? 'POST' : 'GET' }}"`.
+
 **Result of an order (`screen/shop_order_success`).** From gp247/shop 3.19 the page also shows orders that are
 not paid: `$orderResult->state` is `paid`, `offline` (cash, bank transfer), `confirming` (waiting for the gateway),
 `unpaid` or `canceled`. Thank the shopper only for the first three, and when `$orderResult->canPay` is true print the pay button:
